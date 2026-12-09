@@ -176,6 +176,9 @@ final class RetreatAttackSimulator {
 
     /** Rolls and applies a persistent status from the move, if the table has an entry for it. */
     private static boolean tryInflictStatus(Move move, Pokemon defender) {
+        if(defender.isFainted()){
+            return false;
+        }
         StatusEffect effect = STATUS_TABLE.get(move.getName().toLowerCase(Locale.ROOT));
         if (effect == null) {
             return false;

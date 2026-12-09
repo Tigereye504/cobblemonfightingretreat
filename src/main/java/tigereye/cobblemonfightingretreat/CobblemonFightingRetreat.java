@@ -101,10 +101,10 @@ public class CobblemonFightingRetreat implements ModInitializer {
         // Phase 2: resolve in order.
         for (PlannedAttack attack : plan) {
             int livingTargets = (int) attack.targets().stream()
-                    .filter(t -> t.getCurrentHealth() > 0)
+                    .filter(t -> !t.isFainted())
                     .count();
             for (Pokemon target : attack.targets()) {
-                if (target.getCurrentHealth() <= 0) {
+                if (target.isFainted()) {
                     continue; // already knocked out, skip
                 }
                 RetreatAttackSimulator.Outcome outcome =
@@ -122,7 +122,7 @@ public class CobblemonFightingRetreat implements ModInitializer {
                 continue;
             }
             Pokemon pokemon = battlePokemon.getEffectedPokemon();
-            if (pokemon.getCurrentHealth() > 0) {
+            if (!pokemon.isFainted()) {
                 result.add(pokemon);
             }
         }
