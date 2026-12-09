@@ -1,4 +1,4 @@
-package tigereye.cobblemonretreatpenalty;
+package tigereye.cobblemonfightingretreat;
 
 import com.cobblemon.mod.common.api.Priority;
 import com.cobblemon.mod.common.api.events.CobblemonEvents;
@@ -10,7 +10,6 @@ import net.fabricmc.api.ModInitializer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.network.chat.Component;
 
-import java.awt.*;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -22,7 +21,7 @@ import java.util.List;
  * If the damage would bring a Pokemon to 0 HP or below, it faints instead.
  * Already-fainted Pokemon are ignored. If nothing is penalized, no message is sent.
  */
-public class CobblemonRetreatPenalty implements ModInitializer {
+public class CobblemonFightingRetreat implements ModInitializer {
 
     @Override
     public void onInitialize() {

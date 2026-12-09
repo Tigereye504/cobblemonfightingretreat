@@ -1,8 +1,8 @@
-package tigereye.cobblemonretreatpenalty.client;
+package tigereye.cobblemonfightingretreat.client;
 
 import net.fabricmc.api.ClientModInitializer;
 
-public class CobblemonRetreatPenaltyClient implements ClientModInitializer {
+public class CobblemonFightingRetreat implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
 		// This entrypoint is suitable for setting up client-specific logic, such as rendering.

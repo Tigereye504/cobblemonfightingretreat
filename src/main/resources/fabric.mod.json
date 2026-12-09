@@ -1,8 +1,8 @@
 {
 	"schemaVersion": 1,
-	"id": "cobblemonretreatpenalty",
+	"id": "cobblemonfightingretreat",
 	"version": "${version}",
-	"name": "Cobblemon Retreat Penalty",
+	"name": "Cobblemon Fighting Retreat",
 	"description": "Players' active Pokemon are injured when they flee a wild Cobblemon battle.",
 	"authors": [
 		"Tigereye"
@@ -12,14 +12,14 @@
 		"sources": "https://github.com/FabricMC/fabric-example-mod"
 	},
 	"license": "MIT",
-	"icon": "assets/cobblemonretreatpenalty/icon.png",
+	"icon": "assets/cobblemonfightingretreat/icon.png",
 	"environment": "*",
 	"entrypoints": {
 		"main": [
-			"tigereye.cobblemonretreatpenalty.CobblemonRetreatPenalty"
+			"tigereye.cobblemonfightingretreat.CobblemonFightingRetreat"
 		],
 		"client": [
-			"tigereye.cobblemonretreatpenalty.client.CobblemonRetreatPenaltyClient"
+			"tigereye.cobblemonfightingretreat.client.CobblemonFightingRetreat"
 		]
 	},
 	"depends": {
