@@ -2,6 +2,7 @@ package tigereye.cobblemonfightingretreat;
 
 import com.cobblemon.mod.common.api.moves.Move;
 import com.cobblemon.mod.common.api.moves.MoveTemplate;
+import com.cobblemon.mod.common.api.pokemon.status.Statuses;
 import com.cobblemon.mod.common.pokemon.status.PersistentStatus;
 import com.cobblemon.mod.common.api.types.ElementalType;
 import com.cobblemon.mod.common.pokemon.Pokemon;
@@ -16,7 +17,6 @@ import java.util.concurrent.ThreadLocalRandom;
 
 /**
  * A small Gen 9-style damage simulation for the parting attacks.
- *
  * Simplifications: no crits, abilities, held items, weather, or stat stages. Moves with no fixed
  * base power (Seismic Toss, Gyro Ball, OHKO moves, etc.) are not considered damaging moves here.
  */
@@ -30,9 +30,56 @@ final class RetreatAttackSimulator {
     /** Keyed by move name (lowercase Showdown-style id, e.g. "flamethrower"). */
     private static final Map<String, StatusEffect> STATUS_TABLE = new HashMap<>();
 
+
     static {
-        // TODO: fill in the move -> persistent status table, e.g.
-        //   STATUS_TABLE.put("flamethrower", new StatusEffect(<burn status>, 0.10));
+        // Chances are the secondary-effect chances from the main series games. Only damaging moves
+        // matter (pure status moves are never picked). Omitted on purpose: Tri Attack and Dire Claw
+        // (random status), and Burning Jealousy (conditional on the target's stat boosts).
+
+        // Burn
+        burn(0.10, "ember", "flamethrower", "fireblast", "firepunch", "firefang", "flamewheel", "heatwave",
+                "blazekick", "flareblitz", "pyroball");
+        burn(0.20, "blueflare", "matchagotcha");
+        burn(0.30, "lavaplume", "scald", "steameruption", "scorchingsands", "searingshot",
+                "infernalparade", "blazingtorque");
+        burn(0.40, "sandsearstorm");
+        burn(0.50, "sacredfire");
+        burn(1.00, "inferno", "sizzlyslide");
+        burn(0.30, "iceburn");
+
+        // Paralysis
+        paralyze(0.10, "thunderbolt", "thunderpunch", "thundershock", "thunderfang", "volttackle");
+        paralyze(0.20, "boltstrike");
+        paralyze(0.30, "bodyslam", "bounce", "discharge", "dragonbreath", "forcepalm", "freezeshock",
+                "lick", "spark", "splishysplash", "thunder");
+        paralyze(1.00, "buzzybuzz", "nuzzle", "zapcannon");
+
+        // Poison
+        poison(0.10, "crosspoison", "poisontail", "sludgewave");
+        poison(0.20, "twineedle", "shellsidearm");
+        poison(0.30, "gunkshot", "poisonjab", "poisonsting", "sludge", "sludgebomb", "noxioustorque");
+        poison(0.40, "smog");
+        poison(0.50, "barbbarrage","poisonfang", "malignantchain");
+        poison(1.00, "mortalspin");
+
+        // Freeze
+        for (String id : List.of("icebeam", "blizzard", "icepunch", "icefang", "powdersnow", "freezedry",
+                "freezingglare")) {
+            STATUS_TABLE.put(id, new StatusEffect(Statuses.FROZEN, 0.10));
+        }
+
+        // Sleep
+        STATUS_TABLE.put("relicsong", new StatusEffect(Statuses.SLEEP, 0.10));
+    }
+
+    private static void burn(double chance, String... ids) { register(Statuses.BURN, chance, ids); }
+    private static void paralyze(double chance, String... ids) { register(Statuses.PARALYSIS, chance, ids); }
+    private static void poison(double chance, String... ids) { register(Statuses.POISON, chance, ids); }
+
+    private static void register(PersistentStatus status, double chance, String... ids) {
+        for (String id : ids) {
+            STATUS_TABLE.put(id, new StatusEffect(status, chance));
+        }
     }
 
     private record Matchup(Set<String> superEffective, Set<String> resisted, Set<String> immune) {}
@@ -175,25 +222,24 @@ final class RetreatAttackSimulator {
     }
 
     /** Rolls and applies a persistent status from the move, if the table has an entry for it. */
-    private static boolean tryInflictStatus(Move move, Pokemon defender) {
+    private static void tryInflictStatus(Move move, Pokemon defender) {
         if(defender.isFainted()){
-            return false;
+            return;
         }
         StatusEffect effect = STATUS_TABLE.get(move.getName().toLowerCase(Locale.ROOT));
         if (effect == null) {
-            return false;
+            return;
         }
         if (defender.getStatus() != null) {
-            return false; // already has a persistent status
+            return; // already has a persistent status
         }
         if (isImmuneToStatus(effect.status(), defender)) {
-            return false;
+            return;
         }
         if (ThreadLocalRandom.current().nextDouble() >= effect.chance()) {
-            return false;
+            return;
         }
         defender.applyStatus(effect.status());
-        return true;
     }
 
     private static boolean isImmuneToStatus(PersistentStatus status, Pokemon defender) {
