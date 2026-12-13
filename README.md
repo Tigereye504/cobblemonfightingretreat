@@ -1,6 +1,6 @@
 # Cobblemon Fighting Retreat
 
-A small mod to prevent player from ignoring forced wild encounters such as from Fight or Flight.
+A small mod to prevent players from ignoring forced wild encounters such as from Fight or Flight.
 
 It does so by allowing wild Pokemon a free hit on your Pokemon as you run.
 
